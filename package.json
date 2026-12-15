@@ -1,0 +1,58 @@
+{
+  "author": "Muse Multi Linux contributors",
+  "build": {
+    "appId": "org.musemulti.linux",
+    "asar": true,
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "artifactName": "muse-multi_${version}_amd64.deb",
+      "category": "Network",
+      "description": "Muse Multi (Linux) adalah container desktop tidak resmi untuk menjalankan beberapa akun muse.ai sekaligus di Ubuntu. Setiap profil akun memiliki sesi persisten terpisah (cookie dan localStorage terisolasi), dompet kartu akun, grid mini, dan toolbar ganti akun cepat. Port komunitas dari Muse Multi untuk Android (https://github.com/peraja/muse-multi, lisensi MIT). Bukan aplikasi resmi Meta.",
+      "icon": "build/icon.png",
+      "maintainer": "Muse Multi Linux contributors",
+      "synopsis": "Multi-akun muse.ai dengan sesi terisolasi per profil",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "deb"
+        }
+      ]
+    },
+    "productName": "Muse Multi"
+  },
+  "description": "Container desktop multi-akun muse.ai untuk Ubuntu dengan sesi terisolasi per profil (port tidak resmi dari Muse Multi Android).",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "muse-multi",
+  "private": true,
+  "scripts": {
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer/renderer.js",
+    "dist:deb": "electron-builder --linux deb --x64",
+    "pack": "electron-builder --linux --dir --x64",
+    "start": "electron ."
+  },
+  "version": "0.1.1",
+  "homepage": "https://github.com/peraja/muse-multi"
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Muse Multi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Toolbar: tampil saat sebuah akun terbuka (tinggi 52px, sinkron dengan main.js) -->
+  <header id="toolbar" hidden>
+    <button id="btn-home" class="tool-btn" title="Kembali ke kartu akun">⌂ Beranda</button>
+    <button id="btn-back" class="tool-btn icon" title="Kembali">←</button>
+    <button id="btn-forward" class="tool-btn icon" title="Maju">→</button>
+    <button id="btn-reload" class="tool-btn icon" title="Muat ulang">⟳</button>
+    <span id="toolbar-account" class="toolbar-account"></span>
+    <span id="toolbar-loading" class="toolbar-loading" hidden>Memuat…</span>
+    <label class="switcher-label" for="account-switcher">Ganti akun</label>
+    <select id="account-switcher"></select>
+  </header>
+
+  <!-- Layar utama: dompet kartu + grid mini -->
+  <main id="home">
+    <div class="home-head">
+      <div>
+        <h1>Muse Multi</h1>
+        <p class="subtitle">Beberapa akun muse.ai, satu aplikasi — sesi tiap profil terisolasi.</p>
+      </div>
+      <button id="btn-add" class="primary-btn">+ Tambah akun</button>
+    </div>
+
+    <section id="deck" class="deck" aria-label="Dompet kartu akun"></section>
+
+    <div id="empty" class="empty" hidden>
+      <p><strong>Belum ada profil akun.</strong></p>
+      <p>Tambahkan profil pertama, lalu login ke muse.ai di dalamnya.
+         Profil berikutnya punya sesi login sendiri yang terpisah.</p>
+      <button id="btn-add-empty" class="primary-btn">+ Tambah akun pertama</button>
+    </div>
+
+    <h2 id="grid-title" class="grid-title" hidden>Semua profil</h2>
+    <section id="grid" class="grid" aria-label="Grid mini profil"></section>
+
+    <footer class="foot">
+      Port komunitas tidak resmi dari Muse Multi untuk Android
+      (github.com/peraja/muse-multi, lisensi MIT). Bukan aplikasi resmi Meta.
+    </footer>
+  </main>
+
+  <!-- Modal tambah/edit profil -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <form id="profile-form" class="modal">
+      <h2 id="modal-title">Tambah akun</h2>
+      <label for="profile-name">Nama profil</label>
+      <input id="profile-name" type="text" maxlength="60" required
+             placeholder="Mis. Akun utama, Akun kerja…" autocomplete="off" />
+      <span class="field-label">Tema kartu</span>
+      <div id="theme-swatches" class="swatches"></div>
+      <p id="form-error" class="form-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel" class="tool-btn">Batal</button>
+        <button type="submit" class="primary-btn">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
