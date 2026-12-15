@@ -24,7 +24,7 @@
     "linux": {
       "artifactName": "muse-multi_${version}_amd64.deb",
       "category": "Network",
-      "description": "Muse Multi (Linux) adalah container desktop tidak resmi untuk menjalankan beberapa akun muse.ai sekaligus di Ubuntu. Setiap profil akun memiliki sesi persisten terpisah (cookie dan localStorage terisolasi), dompet kartu akun, grid mini, dan toolbar ganti akun cepat. Port komunitas dari Muse Multi untuk Android (https://github.com/peraja/muse-multi, lisensi MIT). Bukan aplikasi resmi Meta.",
+      "description": "Muse Multi (Linux) adalah container desktop tidak resmi untuk menjalankan beberapa akun muse.ai sekaligus di Ubuntu. Dilengkapi sesi persisten terisolasi per profil, dompet kartu akun, pantauan sisa token Weekly & Additional, badge pesan masuk latar belakang, ruang obrolan grup multi-akun (Muse Space), monitor performa & RAM, avatar kustom, dan pemeriksa update GitHub. Port komunitas dari Muse Multi untuk Android (https://github.com/peraja/muse-multi, lisensi MIT). Bukan aplikasi resmi Meta.",
       "desktop": {
         "Name": "Muse Multi",
         "StartupWMClass": "muse-multi"
@@ -32,7 +32,7 @@
       "executableName": "muse-multi",
       "icon": "build/icon.png",
       "maintainer": "Muse Multi Linux contributors",
-      "synopsis": "Multi-akun muse.ai dengan sesi terisolasi per profil",
+      "synopsis": "Container multi-akun muse.ai dengan pantauan kuota, badge pesan, dan grup multi-akun",
       "target": [
         {
           "arch": [
@@ -44,7 +44,7 @@
     },
     "productName": "MuseMulti"
   },
-  "description": "Container desktop multi-akun muse.ai untuk Ubuntu dengan sesi terisolasi per profil (port tidak resmi dari Muse Multi Android).",
+  "description": "Container desktop multi-akun muse.ai untuk Ubuntu dengan sesi terisolasi, pantauan sisa token, badge pesan masuk, dan grup multi-akun (Muse Space).",
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
@@ -54,11 +54,11 @@
   "name": "muse-multi",
   "private": true,
   "scripts": {
-    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer/renderer.js",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/account-preload.js && node --check src/store.js && node --check src/observer-scripts.js && node --check src/view-pool.js && node --check src/group-space.js && node --check src/telemetry-updater.js && node --check src/renderer/renderer.js",
     "dist:deb": "umask 0022 && chmod -R u+rwX,go+rX,go-w src build package.json && electron-builder --linux deb --x64",
     "pack": "umask 0022 && chmod -R u+rwX,go+rX,go-w src build package.json && electron-builder --linux --dir --x64",
     "start": "electron ."
   },
-  "version": "0.1.2",
-  "homepage": "https://github.com/peraja/muse-multi"
+  "version": "1.0.0",
+  "homepage": "https://github.com/cedirusyaid/muse-multi-linux"
 }

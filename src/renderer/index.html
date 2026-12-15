@@ -2,68 +2,488 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none';" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Muse Multi</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Toolbar: tampil saat sebuah akun terbuka (tinggi 52px, sinkron dengan main.js) -->
-  <header id="toolbar" hidden>
-    <button id="btn-home" class="tool-btn" title="Kembali ke kartu akun">⌂ Beranda</button>
-    <button id="btn-back" class="tool-btn icon" title="Kembali">←</button>
-    <button id="btn-forward" class="tool-btn icon" title="Maju">→</button>
-    <button id="btn-reload" class="tool-btn icon" title="Muat ulang">⟳</button>
-    <span id="toolbar-account" class="toolbar-account"></span>
+  <!-- Toolbar Workspace: tampil saat sebuah akun sedang dibuka (tinggi 54px, sinkron dengan view-pool.js) -->
+  <header id="toolbar" class="workspace-toolbar" hidden>
+    <button id="btn-home" class="tool-btn" title="Kembali ke beranda akun">⌂ Beranda</button>
+    <button id="btn-back" class="tool-btn icon" title="Halaman sebelumnya">←</button>
+    <button id="btn-forward" class="tool-btn icon" title="Halaman berikutnya">→</button>
+    <button id="btn-reload" class="tool-btn icon" title="Muat ulang halaman">⟳</button>
+
+    <!-- Pill Dropdown Ganti Akun Cepat (dengan avatar, kuota, & badge unread akun lain) -->
+    <div class="switcher-wrap">
+      <button id="btn-switcher-pill" class="switcher-pill" type="button" title="Ganti akun cepat atau masuk Sesi Grup">
+        <span id="toolbar-avatar" class="avatar avatar-xs">M</span>
+        <span id="toolbar-account" class="toolbar-account">Muse</span>
+        <span id="toolbar-quota-pill" class="pill-tag accent" hidden></span>
+        <span id="toolbar-other-unread" class="pill-tag danger" hidden></span>
+        <span class="caret">▾</span>
+      </button>
+    </div>
+
     <span id="toolbar-loading" class="toolbar-loading" hidden>Memuat…</span>
-    <label class="switcher-label" for="account-switcher">Ganti akun</label>
-    <select id="account-switcher"></select>
+
+    <div class="toolbar-right">
+      <button id="btn-toolbar-sync" class="tool-btn" type="button" title="Sinkronkan sisa token Weekly & Additional">⚡ Sync Kuota</button>
+      <button id="btn-toolbar-group" class="tool-btn" type="button" title="Buka ruang obrolan Grup (Muse Space)">💬 Grup</button>
+      <button id="btn-toolbar-shortcuts" class="tool-btn icon" type="button" title="Pintasan Muse (Chats, Search, Settings)">⋮</button>
+    </div>
   </header>
 
-  <!-- Layar utama: dompet kartu + grid mini -->
-  <main id="home">
-    <div class="home-head">
-      <div>
-        <h1>Muse Multi</h1>
-        <p class="subtitle">Beberapa akun muse.ai, satu aplikasi — sesi tiap profil terisolasi.</p>
+  <!-- Overlay Popover untuk Dropdown Toolbar (otomatis menyembunyikan WebContentsView sementara agar tidak tertutup native view) -->
+  <div id="toolbar-popover-backdrop" class="popover-backdrop" hidden>
+    <div id="switcher-dropdown" class="popover-menu switcher-menu" hidden></div>
+    <div id="shortcuts-dropdown" class="popover-menu shortcuts-menu" hidden>
+      <div class="popover-section-title">Pintasan Muse.ai</div>
+      <button type="button" class="popover-item" data-web-action="hatch-chat-switcher-trigger">💬 Daftar Chats</button>
+      <button type="button" class="popover-item" data-web-action="hatch-nav-search">🔍 Pencarian (Search)</button>
+      <button type="button" class="popover-item" data-web-action="hatch-dock-more">⚙️ Pengaturan Akun (Settings)</button>
+      <div class="popover-divider"></div>
+      <button type="button" class="popover-item" id="btn-shortcut-home-url">🏠 Halaman Utama muse.ai</button>
+    </div>
+  </div>
+
+  <!-- Shell Aplikasi Utama -->
+  <div id="shell" class="shell-layout">
+    <!-- Navigasi Utama 4 Tab -->
+    <nav class="shell-nav" aria-label="Navigasi utama">
+      <div class="brand-block">
+        <img src="../assets/icon.png" alt="Muse Multi" class="brand-logo" />
+        <div>
+          <div class="brand-title">Muse Multi</div>
+          <div id="nav-version" class="brand-version">Linux Desktop</div>
+        </div>
       </div>
-      <button id="btn-add" class="primary-btn">+ Tambah akun</button>
+
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-tab="accounts" role="tab">
+          <span>🗂️ Akun</span>
+          <span id="nav-badge-unread" class="nav-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="group" role="tab">
+          <span>💬 Grup</span>
+          <span id="nav-badge-group" class="nav-badge accent" hidden>●</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="monitor" role="tab">
+          <span>📊 Monitor</span>
+          <span id="nav-badge-warm" class="nav-badge subtle" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="settings" role="tab">
+          <span>⚙️ Pengaturan</span>
+          <span id="nav-badge-update" class="nav-badge accent" hidden>!</span>
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <button id="btn-add" class="primary-btn" type="button">+ Tambah Akun</button>
+      </div>
+    </nav>
+
+    <!-- Banner Update Tersedia -->
+    <div id="update-banner" class="update-banner" hidden>
+      <span id="update-banner-text">Tersedia pembaruan Muse Multi!</span>
+      <div class="update-banner-actions">
+        <button id="btn-banner-update" type="button" class="small-solid-btn">Lihat &amp; Unduh</button>
+      </div>
     </div>
 
-    <section id="deck" class="deck" aria-label="Dompet kartu akun"></section>
+    <!-- ==================== TAB 1: AKUN ==================== -->
+    <main id="tab-accounts" class="tab-panel">
+      <div class="section-toolbar">
+        <div class="filter-pills" role="group" aria-label="Filter profil">
+          <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+          <button type="button" class="filter-pill" data-filter="active">Aktif (Login)</button>
+          <button type="button" class="filter-pill" data-filter="warm">Di RAM</button>
+          <button type="button" class="filter-pill" data-filter="unread">Pesan Baru</button>
+        </div>
+        <div class="deck-hint">Gulir roda mouse di atas tumpukan kartu atau klik kartu belakang untuk menukar kartu depan</div>
+      </div>
 
-    <div id="empty" class="empty" hidden>
-      <p><strong>Belum ada profil akun.</strong></p>
-      <p>Tambahkan profil pertama, lalu login ke muse.ai di dalamnya.
-         Profil berikutnya punya sesi login sendiri yang terpisah.</p>
-      <button id="btn-add-empty" class="primary-btn">+ Tambah akun pertama</button>
-    </div>
+      <div id="empty" class="empty-card" hidden>
+        <h3>Belum ada profil akun</h3>
+        <p>Tambahkan profil pertama, lalu login ke <strong>muse.ai</strong> di dalamnya. Setiap profil memiliki cookie, penyimpanan lokal, kuota token, dan pemantau pesan terpisah.</p>
+        <button id="btn-add-empty" class="primary-btn" type="button">+ Tambah Akun Pertama</button>
+      </div>
 
-    <h2 id="grid-title" class="grid-title" hidden>Semua profil</h2>
-    <section id="grid" class="grid" aria-label="Grid mini profil"></section>
+      <!-- Dompet Kartu Bertumpuk + Panel Ringkasan Akun Terdepan -->
+      <div id="accounts-stage" class="accounts-stage">
+        <section id="deck" class="deck" aria-label="Dompet kartu akun"></section>
+        <aside id="front-details" class="front-details" aria-label="Detail kartu terdepan"></aside>
+      </div>
 
-    <footer class="foot">
-      Port komunitas tidak resmi dari Muse Multi untuk Android
-      (github.com/peraja/muse-multi, lisensi MIT). Bukan aplikasi resmi Meta.
-    </footer>
-  </main>
+      <div class="grid-header" id="grid-header" hidden>
+        <h2 class="grid-title">Semua Profil</h2>
+        <span id="grid-count" class="muted-caption"></span>
+      </div>
+      <section id="grid" class="grid" aria-label="Grid mini profil"></section>
 
-  <!-- Modal tambah/edit profil -->
+      <footer class="foot">
+        Port komunitas dari Muse Multi untuk Android (github.com/peraja/muse-multi, lisensi MIT). Bukan aplikasi resmi Meta.
+      </footer>
+    </main>
+
+    <!-- ==================== TAB 2: GRUP (MUSE SPACE) ==================== -->
+    <section id="tab-group" class="tab-panel group-panel" hidden>
+      <div class="group-header">
+        <div class="group-room-meta">
+          <div class="group-title-row">
+            <h2>Muse Space</h2>
+            <span id="group-mode-badge" class="pill-tag info">Lokal</span>
+            <select id="group-room-select" class="room-select" title="Pilih ruang lokal"></select>
+            <button id="btn-new-local-room" type="button" class="ghost-btn sm" title="Buat ruang diskusi baru">+ Room</button>
+          </div>
+          <p class="muted-caption" id="group-subtitle">Panggil satu atau beberapa akun Muse sekaligus dengan <code>@handle</code> atau <code>@semua</code> — mendukung estafet antar-agen otomatis.</p>
+        </div>
+        <div class="group-header-actions">
+          <button id="btn-group-curl" type="button" class="ghost-btn sm" title="Salin prompt instruksi curl agen untuk Cloud Space">📋 Prompt Agen</button>
+          <button id="btn-group-config" type="button" class="ghost-btn sm" title="Pengaturan ruang lokal / Cloud Space">⚙️ Konfigurasi Space</button>
+          <button id="btn-group-clear" type="button" class="ghost-btn sm danger-text" title="Bersihkan seluruh pesan di room ini">🗑️ Bersihkan</button>
+        </div>
+      </div>
+
+      <!-- Baris Chip Akun Anggota -->
+      <div id="group-members-bar" class="group-members-bar" aria-label="Daftar anggota grup"></div>
+
+      <!-- Status Dispatch Paralel -->
+      <div id="group-dispatch-bar" class="group-dispatch-bar" hidden>
+        <span class="pulse-dot"></span>
+        <span id="group-dispatch-text">Memproses...</span>
+        <button id="btn-group-cancel" type="button" class="ghost-btn sm danger-text">Batalkan</button>
+      </div>
+
+      <!-- Error Grup -->
+      <div id="group-error-bar" class="group-error-bar" hidden></div>
+
+      <!-- Daftar Pesan Grup -->
+      <div id="group-messages" class="group-messages" aria-live="polite"></div>
+
+      <!-- Kutipan Balas & Lampiran File -->
+      <div id="group-reply-bar" class="group-context-bar" hidden>
+        <span id="group-reply-text"></span>
+        <button id="btn-clear-reply" type="button" class="icon-close-btn" title="Batal membalas">✕</button>
+      </div>
+      <div id="group-attachments-bar" class="group-attachments-bar" hidden></div>
+
+      <!-- Popup Autocomplete @mention -->
+      <div id="mention-popup" class="mention-popup" hidden></div>
+
+      <!-- Kotak Input Pesan Grup -->
+      <form id="group-composer-form" class="group-composer">
+        <button id="btn-group-attach" type="button" class="tool-btn icon" title="Lampirkan file (maks. 3 file, <= 6 MB/file)">📎</button>
+        <textarea id="group-input" rows="2" placeholder="Ketik @ untuk memilih akun (atau @semua), lalu tulis instruksi... (Enter kirim, Shift+Enter baris baru)"></textarea>
+        <button id="btn-group-send" type="submit" class="primary-btn">Kirim ➤</button>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 3: MONITOR ==================== -->
+    <section id="tab-monitor" class="tab-panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Monitor &amp; Manajemen Sesi</h2>
+          <p class="muted-caption">Pantau latensi muse.ai, pemakaian memori WebView, aktivitas 7 hari, serta kelola sesi &amp; kuota semua akun.</p>
+        </div>
+        <div class="panel-head-actions">
+          <button id="btn-monitor-refresh" type="button" class="ghost-btn">⟳ Segarkan</button>
+          <button id="btn-monitor-free-ram" type="button" class="danger-outline-btn">🧹 Bebaskan Semua RAM</button>
+        </div>
+      </div>
+
+      <!-- Kartu Metrik Utama + Grafik Aktivitas 7 Hari -->
+      <div class="monitor-top-grid">
+        <div class="surface-card">
+          <div class="card-header-line">
+            <span class="card-kicker">Performa &amp; Koneksi</span>
+            <span id="mon-updated-at" class="muted-caption">-</span>
+          </div>
+          <div class="hero-metric-row">
+            <span id="mon-latency-val" class="hero-metric">...</span>
+            <span id="mon-latency-unit" class="hero-unit">ms muse.ai</span>
+          </div>
+          <div class="dot-metrics-row">
+            <div class="dot-metric-col">
+              <div id="dots-ram" class="dot-matrix"></div>
+              <div id="mon-sys-ram" class="dot-label">- % RAM Sistem</div>
+            </div>
+            <div class="dot-metric-col">
+              <div id="dots-storage" class="dot-matrix"></div>
+              <div id="mon-storage" class="dot-label">- Data Profil</div>
+            </div>
+            <div class="dot-metric-col">
+              <div id="dots-app" class="dot-matrix"></div>
+              <div id="mon-app-ram" class="dot-label">- MB App</div>
+            </div>
+          </div>
+          <div id="mon-runtime-meta" class="runtime-meta"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-header-line">
+            <span class="card-kicker">Aktivitas Sesi 7 Hari Terakhir</span>
+            <span id="mon-activity-total" class="muted-caption">0 sesi</span>
+          </div>
+          <div id="mon-activity-chart" class="activity-chart"></div>
+          <div class="stat-tiles-row">
+            <div class="stat-tile">
+              <span class="stat-label">Tab di RAM</span>
+              <strong id="mon-stat-warm">0/0</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Cookie Login</span>
+              <strong id="mon-stat-cookie">0/0</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Kuota Tersinkron</span>
+              <strong id="mon-stat-synced">0/0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Status, Sesi & Kuota Semua Akun -->
+      <div class="surface-card monitor-accounts-card">
+        <div class="card-header-line">
+          <h3>Status, Sesi &amp; Kuota per Akun</h3>
+          <span class="muted-caption">Klik Sync untuk memperbarui kuota, atau Tutup RAM untuk menghemat memori tanpa logout</span>
+        </div>
+        <div id="mon-accounts-list" class="mon-accounts-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PENGATURAN ==================== -->
+    <section id="tab-settings" class="tab-panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Pengaturan</h2>
+          <p class="muted-caption">Pembaruan aplikasi dari GitHub Releases, preferensi pemantauan, dan penyimpanan lokal.</p>
+        </div>
+      </div>
+
+      <div class="settings-stack">
+        <!-- Kartu Update -->
+        <div class="surface-card">
+          <div class="settings-update-head">
+            <img src="../assets/icon.png" alt="Muse Multi" class="settings-app-icon" />
+            <div class="settings-update-info">
+              <h3 id="set-version-title">Muse Multi v1.0.0</h3>
+              <p id="set-update-status" class="muted-caption">Terhubung ke GitHub Releases cedirusyaid/muse-multi-linux</p>
+            </div>
+            <div class="settings-update-btns">
+              <button id="btn-check-update" type="button" class="primary-btn">⟳ Cek Update</button>
+              <button id="btn-open-releases" type="button" class="ghost-btn">GitHub Releases ↗</button>
+            </div>
+          </div>
+
+          <div id="update-detail-box" class="update-detail-box" hidden>
+            <div class="update-detail-head">
+              <strong id="update-detail-title"></strong>
+              <button id="btn-download-deb" type="button" class="primary-btn sm">⬇ Unduh Paket .deb</button>
+            </div>
+            <pre id="update-detail-notes" class="update-notes"></pre>
+            <div id="update-progress-wrap" class="progress-wrap" hidden>
+              <div class="progress-track"><div id="update-progress-bar" class="progress-fill"></div></div>
+              <span id="update-progress-label" class="muted-caption">0%</span>
+            </div>
+            <div id="update-saved-box" class="update-saved-box" hidden>
+              <div id="update-saved-text"></div>
+              <div class="update-saved-actions">
+                <button id="btn-copy-install-cmd" type="button" class="ghost-btn sm">📋 Salin Perintah Install</button>
+                <button id="btn-show-deb-folder" type="button" class="ghost-btn sm">📂 Tampilkan di Folder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Preferensi -->
+        <div class="surface-card">
+          <h3>Preferensi Aplikasi</h3>
+          <label class="toggle-row">
+            <div>
+              <strong>Bunyi Geser Kartu</strong>
+              <p class="muted-caption">Putar efek suara taktil ringan saat menukar kartu akun di beranda</p>
+            </div>
+            <input id="toggle-card-sound" type="checkbox" />
+          </label>
+          <div class="row-divider"></div>
+          <label class="toggle-row">
+            <div>
+              <strong>Pantau Pesan Latar Belakang</strong>
+              <p class="muted-caption">Deteksi balasan baru pada akun yang aktif di RAM untuk menyalakan badge pesan</p>
+            </div>
+            <input id="toggle-bg-monitor" type="checkbox" />
+          </label>
+          <div class="row-divider"></div>
+          <label class="toggle-row">
+            <div>
+              <strong>Notifikasi Desktop Ubuntu</strong>
+              <p class="muted-caption">Tampilkan notifikasi sistem saat akun latar belakang selesai menjawab</p>
+            </div>
+            <input id="toggle-desktop-notif" type="checkbox" />
+          </label>
+          <div class="row-divider"></div>
+          <div class="toggle-row">
+            <div>
+              <strong>Batas Maksimal Tab Akun di RAM</strong>
+              <p class="muted-caption">Tab terlama yang tidak aktif akan dibebaskan otomatis tanpa menghapus login</p>
+            </div>
+            <select id="select-max-warm" class="compact-select">
+              <option value="2">2 akun</option>
+              <option value="4">4 akun</option>
+              <option value="6">6 akun (Rekomendasi)</option>
+              <option value="8">8 akun</option>
+              <option value="10">10 akun</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Kartu Memori & Folder Data -->
+        <div class="surface-card">
+          <h3>Memori &amp; Penyimpanan Profil</h3>
+          <div class="storage-summary-row">
+            <div>
+              <strong id="set-memory-title">0 tab aktif di RAM</strong>
+              <p id="set-storage-path" class="muted-caption">~/.config/muse-multi</p>
+            </div>
+            <div class="storage-actions">
+              <button id="btn-open-userdata" type="button" class="ghost-btn">📂 Buka Folder Data</button>
+              <button id="btn-settings-free-ram" type="button" class="danger-outline-btn">🧹 Bebaskan RAM</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL 1: TAMBAH / EDIT PROFIL & AVATAR ==================== -->
   <div id="modal-backdrop" class="modal-backdrop" hidden>
     <form id="profile-form" class="modal">
-      <h2 id="modal-title">Tambah akun</h2>
-      <label for="profile-name">Nama profil</label>
-      <input id="profile-name" type="text" maxlength="60" required
-             placeholder="Mis. Akun utama, Akun kerja…" autocomplete="off" />
-      <span class="field-label">Tema kartu</span>
+      <h2 id="modal-title">Tambah Akun</h2>
+
+      <div class="avatar-editor-row">
+        <div id="modal-avatar-preview" class="avatar avatar-lg theme-ungu">M</div>
+        <div class="avatar-editor-btns">
+          <button type="button" id="btn-pick-photo" class="ghost-btn sm">🖼️ Pilih Foto Komputer</button>
+          <button type="button" id="btn-clear-photo" class="ghost-btn sm" hidden>Hapus Foto</button>
+          <span class="muted-caption">Atau pilih ikon preset &amp; warna kartu di bawah</span>
+        </div>
+      </div>
+
+      <label for="profile-name">Nama Profil</label>
+      <input id="profile-name" type="text" maxlength="60" required placeholder="Mis. Muse Utama, Riset, Koding…" autocomplete="off" />
+
+      <span class="field-label">Ikon Avatar</span>
+      <div id="icon-presets" class="icon-presets"></div>
+
+      <span class="field-label">Tema Warna Kartu</span>
       <div id="theme-swatches" class="swatches"></div>
+
       <p id="form-error" class="form-error" hidden></p>
       <div class="modal-actions">
-        <button type="button" id="btn-cancel" class="tool-btn">Batal</button>
+        <button type="button" id="btn-cancel" class="ghost-btn">Batal</button>
         <button type="submit" class="primary-btn">Simpan</button>
       </div>
     </form>
   </div>
+
+  <!-- ==================== MODAL 2: POPUP SISA TOKEN & KELOLA AKUN ==================== -->
+  <div id="quota-backdrop" class="modal-backdrop" hidden>
+    <div class="modal modal-wide" role="dialog" aria-labelledby="quota-modal-name">
+      <div class="quota-modal-head">
+        <div id="quota-modal-avatar" class="avatar avatar-md">M</div>
+        <div class="quota-modal-titles">
+          <h2 id="quota-modal-name">Muse</h2>
+          <p id="quota-modal-sub" class="muted-caption"></p>
+        </div>
+        <button type="button" id="btn-quota-close" class="icon-close-btn" title="Tutup">✕</button>
+      </div>
+
+      <div id="quota-modal-tags" class="pill-tags-row"></div>
+
+      <div class="quota-box">
+        <div class="quota-box-head">
+          <strong>Sisa Token Weekly &amp; Additional</strong>
+          <div class="quota-box-head-right">
+            <span id="quota-plan-badge" class="pill-tag accent" hidden></span>
+            <button type="button" id="btn-quota-sync-now" class="ghost-btn sm">⚡ Sync Sekarang</button>
+          </div>
+        </div>
+        <div id="quota-bars-container" class="quota-bars-container"></div>
+      </div>
+
+      <div id="quota-tasks-box" class="quota-tasks-box" hidden>
+        <strong>Tugas Terjadwal Terdeteksi</strong>
+        <ul id="quota-tasks-list"></ul>
+      </div>
+
+      <div class="quota-quick-actions">
+        <button type="button" id="btn-quota-edit" class="ghost-btn sm">✏️ Avatar &amp; Nama</button>
+        <button type="button" id="btn-quota-warm-toggle" class="ghost-btn sm" hidden>🧹 Tutup dari RAM</button>
+        <button type="button" id="btn-quota-reset" class="ghost-btn sm">🔄 Reset Login</button>
+        <button type="button" id="btn-quota-delete" class="ghost-btn sm danger-text">🗑️ Hapus Profil</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-quota-dismiss" class="ghost-btn">Tutup</button>
+        <button type="button" id="btn-quota-enter" class="primary-btn">Masuk Akun ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: KONFIGURASI MUSE SPACE (LOKAL / CLOUD) ==================== -->
+  <div id="space-config-backdrop" class="modal-backdrop" hidden>
+    <form id="space-config-form" class="modal modal-wide">
+      <h2>Konfigurasi Muse Space</h2>
+      <p class="muted-caption">Gunakan <strong>Mode Lokal</strong> untuk obrolan grup multi-akun langsung di komputer ini tanpa server, atau <strong>Cloudflare Space</strong> untuk sinkronisasi lintas perangkat (kompatibel dengan Muse Multi Android).</p>
+
+      <label for="space-mode">Mode Penyimpanan Grup</label>
+      <select id="space-mode" class="modal-select">
+        <option value="local">Mode Lokal (Tanpa Server — Tersimpan di Komputer Ini)</option>
+        <option value="cloud">Cloudflare Space Server (Sinkronisasi REST API)</option>
+      </select>
+
+      <label for="space-display-name">Nama Tampilan Anda di Grup</label>
+      <input id="space-display-name" type="text" maxlength="40" placeholder="Anda" required />
+
+      <label for="space-room-name">Nama Room</label>
+      <input id="space-room-name" type="text" maxlength="48" placeholder="main" required />
+
+      <div id="space-cloud-fields" class="cloud-fields" hidden>
+        <label for="space-base-url">URL Cloudflare Space Worker (https://...)</label>
+        <input id="space-base-url" type="text" placeholder="https://muse-space.example.workers.dev" />
+
+        <label for="space-token">Bearer Token Room (Opsional)</label>
+        <input id="space-token" type="password" placeholder="Token privat room" />
+      </div>
+
+      <p id="space-config-status" class="muted-caption"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-space-cancel" class="ghost-btn">Batal</button>
+        <button type="submit" class="primary-btn">Simpan &amp; Terapkan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL 4: PROMPT CURL AGEN ==================== -->
+  <div id="curl-prompt-backdrop" class="modal-backdrop" hidden>
+    <div class="modal modal-wide">
+      <h2>Prompt Instruksi Agen (Muse Space)</h2>
+      <p class="muted-caption">Pilih profil untuk menyalin instruksi <code>curl</code> apabila agen ingin membaca/membalas langsung ke server Cloudflare Space.</p>
+      <select id="curl-profile-select" class="modal-select"></select>
+      <textarea id="curl-prompt-output" class="code-textarea" rows="10" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" id="btn-curl-close" class="ghost-btn">Tutup</button>
+        <button type="button" id="btn-curl-copy" class="primary-btn">📋 Salin Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="renderer.js"></script>
 </body>
