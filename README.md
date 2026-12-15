@@ -6,6 +6,14 @@ dengan sesi terisolasi per profil. Port komunitas **tidak resmi** dari
 (MIT License, Copyright (c) 2026 peraja). Bukan aplikasi resmi Meta.
 Kode port Linux ini ditulis dari nol dengan Electron; ikon dibuat sendiri.
 
+## Download
+
+Unduh paket `.deb` terbaru dari halaman
+[GitHub Releases](https://github.com/cedirusyaid/muse-multi-linux/releases/latest),
+atau langsung file
+[muse-multi_0.1.1_amd64.deb](https://github.com/cedirusyaid/muse-multi-linux/releases/download/v0.1.1/muse-multi_0.1.1_amd64.deb)
+untuk Ubuntu 22.04/24.04 (amd64).
+
 ## Fitur MVP (v0.1.1)
 
 - Layar utama dompet kartu akun + grid mini profil.
