@@ -8,12 +8,12 @@ Kode port Linux ini ditulis dari nol dengan Electron; ikon dibuat sendiri.
 
 ## Download
 
-Unduh langsung file
-[muse-multi_0.1.1_amd64.deb](https://github.com/cedirusyaid/muse-multi-linux/raw/main/muse-multi_0.1.1_amd64.deb)
-untuk Ubuntu 22.04/24.04 (amd64), atau lihat halaman
+Unduh langsung paket instalasi terbaru
+[muse-multi_0.1.2_amd64.deb](https://github.com/cedirusyaid/muse-multi-linux/releases/download/v0.1.2/muse-multi_0.1.2_amd64.deb)
+untuk Ubuntu 22.04/24.04 (amd64) melalui halaman
 [GitHub Releases](https://github.com/cedirusyaid/muse-multi-linux/releases/latest).
 
-## Fitur MVP (v0.1.1)
+## Fitur MVP (v0.1.2)
 
 - Layar utama dompet kartu akun + grid mini profil.
 - Tambah, edit, hapus profil (nama + tema gradien, avatar inisial).
@@ -36,13 +36,19 @@ OAuth popup (`window.opener`/`postMessage`) bekerja dan sesi login
 tersimpan di profil yang benar. Popup ikut tertutup saat profil diganti
 atau dihapus.
 
+Perbaikan packaging Ubuntu 24.04 di v0.1.2: direktori instalasi dipindahkan
+ke `/opt/MuseMulti` (tanpa spasi), skrip `postinst` (`build/after-install.tpl`)
+mengunci bit SUID `4755` pada `chrome-sandbox` agar tidak salah terdeteksi
+saat instalasi `root` di Ubuntu 24.04 (`apparmor_restrict_unprivileged_userns`),
+serta izin berkas dinormalisasi `0755`/`0644` (`umask 0022`) di dalam arsip `.deb`.
+
 Belum termasuk (tahap berikutnya): popup sisa token, badge pesan belum
 dibaca, dan grup multi-akun.
 
 ## Install (.deb, Ubuntu 22.04/24.04 amd64)
 
 ```bash
-sudo apt install ./muse-multi_0.1.1_amd64.deb
+sudo apt install ./muse-multi_0.1.2_amd64.deb
 ```
 
 Lalu jalankan **Muse Multi** dari menu aplikasi, atau `muse-multi` di terminal.
@@ -69,7 +75,7 @@ Prasyarat: Node.js 20+ dan npm.
 npm install
 npm run check      # cek sintaks JS
 npm start          # jalankan mode dev
-npm run dist:deb   # hasilkan dist/muse-multi_0.1.1_amd64.deb
+npm run dist:deb   # hasilkan dist/muse-multi_0.1.2_amd64.deb
 ```
 
 ## Lisensi

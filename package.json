@@ -4,6 +4,7 @@
     "appId": "org.musemulti.linux",
     "asar": true,
     "deb": {
+      "afterInstall": "build/after-install.tpl",
       "depends": [
         "libgtk-3-0",
         "libnotify4",
@@ -24,6 +25,11 @@
       "artifactName": "muse-multi_${version}_amd64.deb",
       "category": "Network",
       "description": "Muse Multi (Linux) adalah container desktop tidak resmi untuk menjalankan beberapa akun muse.ai sekaligus di Ubuntu. Setiap profil akun memiliki sesi persisten terpisah (cookie dan localStorage terisolasi), dompet kartu akun, grid mini, dan toolbar ganti akun cepat. Port komunitas dari Muse Multi untuk Android (https://github.com/peraja/muse-multi, lisensi MIT). Bukan aplikasi resmi Meta.",
+      "desktop": {
+        "Name": "Muse Multi",
+        "StartupWMClass": "muse-multi"
+      },
+      "executableName": "muse-multi",
       "icon": "build/icon.png",
       "maintainer": "Muse Multi Linux contributors",
       "synopsis": "Multi-akun muse.ai dengan sesi terisolasi per profil",
@@ -36,7 +42,7 @@
         }
       ]
     },
-    "productName": "Muse Multi"
+    "productName": "MuseMulti"
   },
   "description": "Container desktop multi-akun muse.ai untuk Ubuntu dengan sesi terisolasi per profil (port tidak resmi dari Muse Multi Android).",
   "devDependencies": {
@@ -49,10 +55,10 @@
   "private": true,
   "scripts": {
     "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer/renderer.js",
-    "dist:deb": "electron-builder --linux deb --x64",
-    "pack": "electron-builder --linux --dir --x64",
+    "dist:deb": "umask 0022 && chmod -R u+rwX,go+rX,go-w src build package.json && electron-builder --linux deb --x64",
+    "pack": "umask 0022 && chmod -R u+rwX,go+rX,go-w src build package.json && electron-builder --linux --dir --x64",
     "start": "electron ."
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "homepage": "https://github.com/peraja/muse-multi"
 }
